@@ -68,7 +68,7 @@ public class GuiCheckbox extends Button {
         if (this.hasText) {
             guiGraphics.text(Minecraft.getInstance().font, this.getMessage(),
                     this.getX() + X_SIZE, this.getY() + (this.height - 8) / 2,
-                    this.getFGColor() | Mth.ceil(this.alpha * 255F) << 24);
+                    this.getLabelTextColor() | Mth.ceil(this.alpha * 255F) << 24);
         }
     }
 

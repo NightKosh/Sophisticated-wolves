@@ -30,7 +30,7 @@ public class SWItemComponentPatches {
 
     @SubscribeEvent
     public static void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
-        event.modify(Items.WOLF_ARMOR, builder -> {
+        event.modify(Items.WOLF_ARMOR, (builder, context, item) -> {
             if (SWConfiguration.DEBUG_MODE.get()) {
                 LOGGER.info("ModifyDefaultComponentsEvent event for WOLF_ARMOR item triggered");
             }

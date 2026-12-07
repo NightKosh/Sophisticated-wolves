@@ -48,7 +48,7 @@ public class GuiTabButton extends Button {
         }
         guiGraphics.centeredText(Minecraft.getInstance().font, this.getMessage(),
                 this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2,
-                this.getFGColor() | Mth.ceil(this.alpha * 255F) << 24);
+                this.getLabelTextColor() | Mth.ceil(this.alpha * 255F) << 24);
     }
 
     public boolean isTabActive() {

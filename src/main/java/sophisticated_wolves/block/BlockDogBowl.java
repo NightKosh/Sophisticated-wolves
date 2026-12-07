@@ -1,6 +1,5 @@
 package sophisticated_wolves.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -38,7 +37,6 @@ public class BlockDogBowl extends BaseEntityBlock {
 
     public static final IntegerProperty FOOD_LEVEL = IntegerProperty.create("food_level", 0, 4);
     private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 2, 12);
-    public static final MapCodec<BlockDogBowl> CODEC = simpleCodec(BlockDogBowl::new);
 
     public enum EnumDogBowl {
         EMPTY(0),
@@ -134,12 +132,6 @@ public class BlockDogBowl extends BaseEntityBlock {
             @Nonnull BlockState blockState, @Nonnull BlockGetter blockGetter,
             @Nonnull BlockPos blockPos, @Nonnull CollisionContext collisionContext) {
         return SHAPE;
-    }
-
-    @Nonnull
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.wolf.WolfVariants;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -80,7 +81,7 @@ public class SophisticatedWolfPetCarrier extends PetCarrier<SophisticatedWolf> {
     @Override
     public CompoundTag getInfo(SophisticatedWolf wolf) {
         var tag = new CompoundTag();
-        tag.putString(WOLF_TYPE, wolf.getVariant().getKey().identifier().toString());
+        tag.putString(WOLF_TYPE, wolf.getVariant().unwrapKey().orElse(WolfVariants.DEFAULT).identifier().toString());
         tag.putBoolean(HAS_ARMOR, wolf.isWearingBodyArmor());
 
         return tag;

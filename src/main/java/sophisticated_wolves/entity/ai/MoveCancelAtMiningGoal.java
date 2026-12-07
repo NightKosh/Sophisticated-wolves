@@ -46,7 +46,7 @@ public class MoveCancelAtMiningGoal extends Goal {
         if (this.owner == null || this.pet.distanceTo(this.owner) > this.dist) {
             return false;
         }
-        return this.owner.swinging && this.pet.followOwner() && isDiggerItem(this.owner);
+        return this.owner.isSwinging() && this.pet.followOwner() && isDiggerItem(this.owner);
     }
 
     private static boolean isDiggerItem(LivingEntity owner) {
@@ -65,7 +65,7 @@ public class MoveCancelAtMiningGoal extends Goal {
         return !this.pet.isOrderedToSit() &&
                 !this.pet.isInLove() &&
                 this.pet.getTarget() == null &&
-                this.owner.swinging &&
+                this.owner.isSwinging() &&
                 isDiggerItem(this.owner);
     }
 

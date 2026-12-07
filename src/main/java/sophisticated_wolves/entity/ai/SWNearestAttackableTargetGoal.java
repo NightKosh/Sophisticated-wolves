@@ -37,7 +37,7 @@ public class SWNearestAttackableTargetGoal extends TargetGoal {
     public static final List<Class<? extends LivingEntity>> SLIME_CLASSES = List.of(Slime.class);
     // enderman, blaze, hoglin, zoglin, brute piglin
     public static final List<Class<? extends LivingEntity>> NETHER_CLASSES = List.of(
-            EnderMan.class, Blaze.class, Hoglin.class, Zoglin.class, PiglinBrute.class);
+            Enderman.class, Blaze.class, Hoglin.class, Zoglin.class, PiglinBrute.class);
 
     // all raiders & witches
     public static final List<Class<? extends LivingEntity>> RAIDERS_CLASSES = List.of(Raider.class);

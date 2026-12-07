@@ -26,7 +26,7 @@ public class SophisticatedWolvesMod {
     public SophisticatedWolvesMod(IEventBus eventBus, ModContainer container) {
         INSTANCE = this;
 
-        container.registerConfig(ModConfig.Type.COMMON, SWConfiguration.SPEC, ModInfo.ID + ".toml");
+        container.registerConfig(ModConfig.Type.LOCAL, SWConfiguration.SPEC, ModInfo.ID + ".toml");
 
         SWTabs.register(eventBus);
         SWItems.register(eventBus);

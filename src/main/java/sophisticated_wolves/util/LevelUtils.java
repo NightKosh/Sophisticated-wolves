@@ -67,7 +67,7 @@ public class LevelUtils {
         var state = level.getBlockState(pos);
         var block = state.getBlock();
 
-        return (state.blocksMotion() || block == Blocks.WATER && level.getBlockState(pos.above()).isAir())
+        return (state.is(BlockTags.BLOCKS_MOTION) || block == Blocks.WATER && level.getBlockState(pos.above()).isAir())
                 && block != Blocks.MAGMA_BLOCK
                 && block != Blocks.CAMPFIRE
                 && block != Blocks.SOUL_CAMPFIRE
@@ -79,7 +79,7 @@ public class LevelUtils {
         var state = level.getBlockState(new BlockPos(x, y, z));
 
         return state.isAir() ||
-                (!state.blocksMotion()//not Solid block
+                (!state.is(BlockTags.BLOCKS_MOTION)//not Solid block
                         && state.getFluidState().isEmpty()
                         && !state.is(BlockTags.FIRE)
                         && !state.is(BlockTags.LEAVES)

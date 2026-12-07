@@ -94,7 +94,7 @@ public class ChickenPetCarrier extends PetCarrier<Chicken> {
     @Override
     public CompoundTag getInfo(Chicken chicken) {
         var tag = new CompoundTag();
-        tag.putString(CHICKEN_TYPE, chicken.getVariant().getKey().identifier().toString());
+        tag.putString(CHICKEN_TYPE, chicken.getVariant().unwrapKey().orElse(ChickenVariants.DEFAULT).identifier().toString());
 
         return tag;
     }

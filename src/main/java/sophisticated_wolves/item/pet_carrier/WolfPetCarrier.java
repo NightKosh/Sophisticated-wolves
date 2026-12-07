@@ -102,7 +102,7 @@ public class WolfPetCarrier extends PetCarrier<Wolf> {
     @Override
     public CompoundTag getInfo(Wolf wolf) {
         var tag = new CompoundTag();
-        tag.putString(WOLF_TYPE, wolf.getVariant().getKey().identifier().toString());
+        tag.putString(WOLF_TYPE, wolf.getVariant().unwrapKey().orElse(WolfVariants.DEFAULT).identifier().toString());
         tag.putBoolean(HAS_ARMOR, wolf.isWearingBodyArmor());
 
         return tag;

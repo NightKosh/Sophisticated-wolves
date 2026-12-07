@@ -1,6 +1,5 @@
 package sophisticated_wolves.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -34,7 +33,6 @@ public class BlockKennel extends BlockDogBowl {
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 14, 15);
 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    public static final MapCodec<BlockKennel> CODEC = simpleCodec(BlockKennel::new);
 
     public BlockKennel(Properties properties) {
         super(properties);
@@ -60,12 +58,6 @@ public class BlockKennel extends BlockDogBowl {
         var stack = new ItemStack(SWBlocks.getKennel());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
-    }
-
-    @Nonnull
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Nullable

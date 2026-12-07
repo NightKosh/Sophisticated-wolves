@@ -102,7 +102,7 @@ public class CatPetCarrier extends PetCarrier<Cat> {
     @Override
     public CompoundTag getInfo(Cat cat) {
         var tag = new CompoundTag();
-        tag.putString(CAT_TYPE, cat.getVariant().getKey().identifier().toString());
+        tag.putString(CAT_TYPE, cat.getVariant().unwrapKey().orElse(CatVariants.BLACK).identifier().toString());
 
         return tag;
     }
