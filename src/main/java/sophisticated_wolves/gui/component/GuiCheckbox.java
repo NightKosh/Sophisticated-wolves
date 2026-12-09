@@ -2,8 +2,8 @@ package sophisticated_wolves.gui.component;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import sophisticated_wolves.core.SWResources;
@@ -51,14 +51,14 @@ public class GuiCheckbox extends Button {
     }
 
     @Override
-    public void extractContents(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.CHECKBOX_GUI,
+    public void extractContents(@Nonnull GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.CHECKBOX_GUI,
                 this.getX(), this.getY(),
                 0, 0,
                 X_SIZE, Y_SIZE,
                 TEXTURE_SIZE, TEXTURE_SIZE);
         if (this.enabled) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.CHECKBOX_GUI,
+            guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.CHECKBOX_GUI,
                     this.getX(), this.getY(),
                     Y_SIZE, 0,
                     X_SIZE, Y_SIZE,

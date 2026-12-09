@@ -2,8 +2,8 @@ package sophisticated_wolves.gui.component;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import sophisticated_wolves.core.SWResources;
@@ -32,15 +32,15 @@ public class GuiTabButton extends Button {
     }
 
     @Override
-    public void extractContents(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(@Nonnull GuiGraphicsExtractor guiGraphics) {
         if (this.isTabActive) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.TAB_BUTTON_GUI,
+            guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.TAB_BUTTON_GUI,
                     this.getX(), this.getY(),
                     0, 30,
                     this.width, Y_SIZE_ENABLED,
                     TEXTURE_SIZE, TEXTURE_SIZE);
         } else {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.TAB_BUTTON_GUI,
+            guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.TAB_BUTTON_GUI,
                     this.getX(), this.getY(),
                     0, 0,
                     this.width, Y_SIZE,

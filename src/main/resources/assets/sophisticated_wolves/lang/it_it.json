@@ -103,5 +103,8 @@
   "advancement.sophisticated_wolves.territorial": "Territorial",
   "advancement.sophisticated_wolves.territorial.desc": "Set your wolf to guard its territory.",
   "advancement.sophisticated_wolves.the_terminal_list": "The Terminal List",
-  "advancement.sophisticated_wolves.the_terminal_list.desc": "Teach your wolf to attack new foes."
+  "advancement.sophisticated_wolves.the_terminal_list.desc": "Teach your wolf to attack new foes.",
+
+  "player.whistle.short": "Short whistle",
+  "player.whistle.long": "Long whistle"
 }

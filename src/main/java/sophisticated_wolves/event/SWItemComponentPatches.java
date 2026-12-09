@@ -69,7 +69,7 @@ public class SWItemComponentPatches {
                             .setDamageOnHurt(true)
                             .setEquipOnInteract(false)
                             .setCanBeSheared(true)// was in original item
-                            .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF))// was in original item
+                            .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF.value()))// was in original item
                             .build());
 //        }
         });

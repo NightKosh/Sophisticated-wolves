@@ -103,5 +103,8 @@
   "advancement.sophisticated_wolves.territorial": "Территория под охраной",
   "advancement.sophisticated_wolves.territorial.desc": "Переведите волка в режим охраны территории.",
   "advancement.sophisticated_wolves.the_terminal_list": "Список смертников",
-  "advancement.sophisticated_wolves.the_terminal_list.desc": "Обучите волка новым целям для атаки."
+  "advancement.sophisticated_wolves.the_terminal_list.desc": "Обучите волка новым целям для атаки.",
+
+  "player.whistle.short": "Короткий свист",
+  "player.whistle.long": "Долгий свист"
 }

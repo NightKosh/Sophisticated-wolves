@@ -1,8 +1,8 @@
 package sophisticated_wolves.gui.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import sophisticated_wolves.block.BlockDogBowl;
@@ -38,12 +38,12 @@ public class DogBowlScreen extends AbstractContainerScreen<DogBowlContainerMenu>
     }
 
     @Override
-    public void extractBackground(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(@Nonnull GuiGraphicsExtractor guiGraphics) {
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 
         //draw bones background
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.DOG_BOWL_GUI,
+        guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.DOG_BOWL_GUI,
                 x + BONES_X_OFFSET, y + BONES_Y_OFFSET_1,
                 109, 167,
                 108, 57,
@@ -67,7 +67,7 @@ public class DogBowlScreen extends AbstractContainerScreen<DogBowlContainerMenu>
         }
 
         // draw background
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.DOG_BOWL_GUI,
+        guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.DOG_BOWL_GUI,
                 x, y,
                 0, 0,
                 imageWidth, imageHeight,
@@ -76,14 +76,14 @@ public class DogBowlScreen extends AbstractContainerScreen<DogBowlContainerMenu>
 
     private void drawBones(GuiGraphicsExtractor guiGraphics, int x, int y, int level, int bonesLevel, int amountOfBones) {
         if (bonesLevel > level) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.DOG_BOWL_GUI,
+            guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.DOG_BOWL_GUI,
                     x + BONES_X_OFFSET, y,
                     0, 167,
                     108, BONE_HEIGHT,
                     TEXTURE_SIZE, TEXTURE_SIZE);
         } else {
             int offset = amountOfBones * BONE_WIDTH + 12;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SWResources.DOG_BOWL_GUI,
+            guiGraphics.blit(GuiPipeline.TEXTURED, SWResources.DOG_BOWL_GUI,
                     x + BONES_X_OFFSET, y,
                     112 - offset, 167,
                     offset - 4, BONE_HEIGHT,
@@ -92,9 +92,8 @@ public class DogBowlScreen extends AbstractContainerScreen<DogBowlContainerMenu>
     }
 
     @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
-        this.extractTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(@Nonnull GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
     }
 
 }

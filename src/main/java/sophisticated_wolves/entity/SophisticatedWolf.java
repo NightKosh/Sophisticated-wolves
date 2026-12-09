@@ -1,6 +1,7 @@
 package sophisticated_wolves.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -240,22 +241,22 @@ public class SophisticatedWolf extends AEntitySophisticatedWolf {
     @Override
     protected SoundEvent getAmbientSound() {
         if (this.isAngry()) {
-            return this.getSoundSet().growlSound().value();
+            return this.getSoundSet().growlSound().map(Holder::value).orElse(null);
         }
 
         if (this.getRandom().nextInt(3) == 0) {
             if (this.isTame() && this.getHealth() < SWConfiguration.WOLVES_HEALTH_TAMED.get() / 2F) {
-                return this.getSoundSet().whineSound().value();
+                return this.getSoundSet().whineSound().map(Holder::value).orElse(null);
             } else {
-                return this.getSoundSet().pantSound().value();
+                return this.getSoundSet().pantSound().map(Holder::value).orElse(null);
             }
         } else {
             //sitting wolves will only bark 1/4 of the time
             if (!this.isOrderedToSit()) {
-                return this.getSoundSet().ambientSound().value();
+                return this.getSoundSet().ambientSound().map(Holder::value).orElse(null);
             } else {
                 if (this.getRandom().nextInt(3) == 0) {
-                    return this.getSoundSet().ambientSound().value();
+                    return this.getSoundSet().ambientSound().map(Holder::value).orElse(null);
                 } else {
                     return null;
                 }

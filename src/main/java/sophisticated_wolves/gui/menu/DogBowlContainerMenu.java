@@ -47,17 +47,17 @@ public class DogBowlContainerMenu extends AbstractContainerMenu {
         this.level = inv.player.level();
         this.data = data;
 
-        this.addSlot(new SlotDogBowl(this.dogBowl, 0, 8, 35));
+        this.addSlot(new SlotDogBowl(this.dogBowl, 0, 8, 35, Slot.Section.CONTAINER));
 
         for (int row = 0; row < INVENTORY_ROWS; ++row) {
             for (int column = 0; column < COLUMNS; ++column) {
                 this.addSlot(new Slot(inv, column + row * COLUMNS + COLUMNS,
-                        8 + column * SLOT_WIDTH, 84 + row * SLOT_WIDTH));
+                        8 + column * SLOT_WIDTH, 84 + row * SLOT_WIDTH, Slot.Section.INVENTORY));
             }
         }
 
         for (int column = 0; column < COLUMNS; ++column) {
-            this.addSlot(new Slot(inv, column, 8 + column * SLOT_WIDTH, 142));
+            this.addSlot(new Slot(inv, column, 8 + column * SLOT_WIDTH, 142, Slot.Section.INVENTORY));
         }
 
         addDataSlots(data);

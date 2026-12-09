@@ -1,5 +1,6 @@
 package sophisticated_wolves.entity.ai;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +41,7 @@ public class CreeperAlertGoal extends Goal {
     @Override
     public void start() {
         this.ticks = 0;
-        this.wolf.playSound(this.wolf.getSoundSet().growlSound().value(), this.wolf.getSoundVolume(),
+        this.wolf.playSound(this.wolf.getSoundSet().growlSound().map(Holder::value).orElse(null), this.wolf.getSoundVolume(),
                 (this.wolf.getRandom().nextFloat() - this.wolf.getRandom().nextFloat()) * 0.2F + 1);
 
         if (this.wolf.getOwner() instanceof Player player) {

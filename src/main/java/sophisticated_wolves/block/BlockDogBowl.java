@@ -12,8 +12,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -90,7 +90,7 @@ public class BlockDogBowl extends BaseEntityBlock {
     public BlockDogBowl() {
         this(BlockBehaviour.Properties.of()
                 .setId(SWBlocks.DOG_BOWL_RK)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .noCollision()
                 .strength(0.7F));
     }

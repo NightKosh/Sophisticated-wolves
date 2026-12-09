@@ -1,15 +1,16 @@
 package sophisticated_wolves.event;
 
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import sophisticated_wolves.api.ModInfo;
 import sophisticated_wolves.client.renderer.SophisticatedWolfRenderer;
-import sophisticated_wolves.core.SWConfiguration;
 import sophisticated_wolves.core.SWEntities;
 
-import static sophisticated_wolves.SophisticatedWolvesMod.LOGGER;
 
 /**
  * Sophisticated Wolves
@@ -21,11 +22,13 @@ import static sophisticated_wolves.SophisticatedWolvesMod.LOGGER;
 public class SWEventsClient {
 
     @SubscribeEvent
-    public static void entityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        if (SWConfiguration.DEBUG_MODE.get()) {
-            LOGGER.info("EntityRenderersEvent.RegisterRenderers event triggered");
-        }
-        event.registerEntityRenderer(SWEntities.getSophisticatedWolfType(), SophisticatedWolfRenderer::new);
+    public static void entityRenderers(RegisterEvent event) {
+        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
+            helper.register(
+                    SWEntities.getSophisticatedWolfType().builtInRegistryHolder().key().identifier(),
+                    (EntityRendererProvider<Wolf>) SophisticatedWolfRenderer::new
+            );
+        });
     }
 
 }

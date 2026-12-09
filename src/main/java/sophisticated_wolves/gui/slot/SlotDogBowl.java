@@ -17,8 +17,8 @@ public class SlotDogBowl extends Slot {
 
     private BlockEntityDogBowl bodBowl;
 
-    public SlotDogBowl(BlockEntityDogBowl bowl, int slotNum, int xPos, int yPos) {
-        super(new SimpleContainer(1), slotNum, xPos, yPos);
+    public SlotDogBowl(BlockEntityDogBowl bowl, int slotNum, int xPos, int yPos, Slot.Section section) {
+        super(new SimpleContainer(1), slotNum, xPos, yPos, section);
         this.bodBowl = bowl;
     }
 
