@@ -120,7 +120,7 @@ public class BlockDogBowl extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else if (dogBowl != null && !player.isShiftKeyDown()) {
-            player.openMenu(dogBowl, pos);
+            player.openMenu(dogBowl);
             return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
