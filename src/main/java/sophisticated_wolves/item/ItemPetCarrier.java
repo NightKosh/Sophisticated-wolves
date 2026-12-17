@@ -63,12 +63,9 @@ public class ItemPetCarrier extends Item {
                 stack != null &&
                 !(stack.get(DataComponents.CUSTOM_DATA) != null &&
                         stack.get(DataComponents.CUSTOM_DATA).contains(PetCarrier.CLASS_NAME)) &&
-                e instanceof LivingEntity entity) {
-            if (entity instanceof TamableAnimal pet && !(pet instanceof SophisticatedWolf)) {
-                if (pet.isTame() && pet.getOwner() != null && pet.getOwner().equals(player)) {
-                    getPetInfo(stack, player, entity, hand);
-                }
-            } else if (PetCarrierHelper.hasPetCarrier(entity.getClass())) {
+                e instanceof LivingEntity entity &&
+                PetCarrierHelper.hasPetCarrier(entity.getClass())) {
+            if (!(entity instanceof TamableAnimal pet) || (pet.isTame() && player.equals(pet.getOwner()))) {
                 getPetInfo(stack, player, entity, hand);
             }
         }

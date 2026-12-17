@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,6 +71,52 @@ public class PetCarrierTests {
         }
         test("ocelot", () -> EntityTypes.OCELOT, null, null);
         test("armadillo", () -> EntityTypes.ARMADILLO, null, null);
+
+        ownership("wolf", () -> EntityTypes.WOLF);
+        ownership("sophisticated_wolf", SWEntities::getSophisticatedWolfType);
+        ownership("cat", () -> EntityTypes.CAT);
+        ownership("parrot", () -> EntityTypes.PARROT);
+        add("reject_unsupported", helper -> {
+            for (var type : List.of(EntityTypes.COW, EntityTypes.PIG, EntityTypes.SHEEP, EntityTypes.TURTLE)) {
+                var pet = helper.spawn(type, BlockPos.ZERO);
+                rejectBothHands(helper, pet);
+                pet.discard();
+            }
+        });
+    }
+
+    private static void ownership(String name, Supplier<EntityType<? extends TamableAnimal>> type) {
+        add("reject_wild_" + name, helper -> {
+            var pet = helper.spawn(type.get(), BlockPos.ZERO);
+            helper.assertTrue(!pet.isTame(), "Expected an untamed animal");
+            rejectBothHands(helper, pet);
+            helper.assertTrue(!pet.isTame() && pet.getOwnerReference() == null, "Wild animal gained an owner");
+        });
+        add("reject_foreign_" + name, helper -> {
+            var pet = helper.spawn(type.get(), BlockPos.ZERO);
+            var owner = helper.makeMockPlayer(GameType.SURVIVAL);
+            pet.setOwner(owner);
+            pet.setTame(true, true);
+            rejectBothHands(helper, pet);
+            helper.assertTrue(pet.isTame() && pet.getOwnerReference() != null
+                    && pet.getOwnerReference().matches(owner), "Owner changed");
+        });
+    }
+
+    private static void rejectBothHands(GameTestHelper helper, Animal pet) {
+        for (var hand : InteractionHand.values()) {
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(hand, new ItemStack(SWItems.getPetCarrier()));
+            rejectCapture(helper, player, pet, hand);
+        }
+    }
+
+    private static void rejectCapture(GameTestHelper helper, Player player, Animal pet, InteractionHand hand) {
+        var before = player.getItemInHand(hand).copy();
+        player.interactOn(pet, hand, Vec3.ZERO);
+        helper.assertTrue(pet.isAlive() && !pet.isRemoved(), "Unexpected capture of " + pet.getType());
+        helper.assertTrue(ItemStack.matches(before, player.getItemInHand(hand)),
+                "Carrier changed after rejected capture of " + pet.getType());
     }
 
     private static void add(String name, Consumer<GameTestHelper> run) {
@@ -138,6 +186,19 @@ public class PetCarrierTests {
         helper.assertTrue(data != null && data.copyTag().getStringOr(PetCarrier.CLASS_NAME, "")
                 .equals(pet.getClass().getSimpleName()), "Missing or incorrect pet in carrier");
 
+        // A second eligible animal must not replace the first, even if they share a type.
+        var second = helper.spawn(type, BlockPos.ZERO);
+        if (second instanceof TamableAnimal tame) {
+            tame.setOwner(player);
+            tame.setTame(true, true);
+        }
+        rejectCapture(helper, player, second, MAIN_HAND);
+        second.discard();
+        var other = pet instanceof Rabbit ? helper.spawn(EntityTypes.CHICKEN, BlockPos.ZERO)
+                : helper.spawn(EntityTypes.RABBIT, BlockPos.ZERO);
+        rejectCapture(helper, player, other, MAIN_HAND);
+        other.discard();
+
         // Simulate saving and reloading the occupied carrier before release.
         var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var saved = ItemStack.CODEC.encodeStart(ops, carrier).getOrThrow();
@@ -170,6 +231,14 @@ public class PetCarrierTests {
         }
         if (released instanceof SophisticatedWolf wolf) {
             check(helper, "wolf settings", expectedSettings, settings(wolf));
+        }
+        var empty = player.getItemInHand(MAIN_HAND).copy();
+        helper.assertTrue(empty.is(SWItems.getPetCarrier()) && empty.getCount() == 1, "Carrier lost after release");
+        for (int i = 0; i < 2; i++) {
+            player.getItemInHand(MAIN_HAND).getItem().useOn(new UseOnContext(player, MAIN_HAND, hit));
+            check(helper, "animals after empty carrier use", List.of(released),
+                    helper.getLevel().getEntitiesOfClass(Animal.class, new AABB(pos).inflate(1)));
+            helper.assertTrue(ItemStack.matches(empty, player.getItemInHand(MAIN_HAND)), "Empty carrier changed");
         }
         released.discard();
     }
