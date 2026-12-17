@@ -14,7 +14,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import sophisticated_wolves.api.ModInfo;
 import sophisticated_wolves.block_entity.BlockEntityDogBowl;
@@ -40,6 +42,9 @@ public class WolfAiTests {
 
     static void register() {
         test("bowl", (h, w, p) -> bowl(h, w, SWBlocks.getDogBowl()));
+        test("bowl_removed", WolfAiTests::removedBowls);
+        test("bowl_north", WolfAiTests::northBowl);
+        test("bowl_dimension", WolfAiTests::bowlDimension);
         test("kennel", (h, w, p) -> bowl(h, w, SWBlocks.getKennel()));
         test("food_filters", WolfAiTests::foods);
         test("food_interrupted", WolfAiTests::interruptFeeding);
@@ -111,6 +116,59 @@ public class WolfAiTests {
         feed.tick();
         h.assertTrue(!feed.canContinueToUse() && bowl.getFoodAmount() == 0
                 && wolf.getHealth() == wolf.getMaxHealth() - 1, "Empty bowl still feeding");
+    }
+
+    private static BlockEntityDogBowl filledBowl(GameTestHelper h, BlockPos pos) {
+        h.setBlock(pos, SWBlocks.getDogBowl());
+        var bowl = h.getBlockEntity(pos, BlockEntityDogBowl.class);
+        bowl.setFoodAmount(2);
+        return bowl;
+    }
+
+    private static void removedBowls(GameTestHelper h, SophisticatedWolf wolf, Player owner) {
+        var feed = goal(wolf.goalSelector, FeedFromBowlGoal.class);
+        wolf.setHealth(wolf.getMaxHealth() - 2);
+        // Discover both bowls before removing either, regardless of map iteration order.
+        var first = filledBowl(h, HOME.east());
+        h.assertTrue(feed.canUse(), "First bowl missing");
+        first.setFoodAmount(0);
+        filledBowl(h, HOME.west());
+        h.assertTrue(feed.canUse(), "Second bowl missing");
+        h.setBlock(HOME.east(), Blocks.AIR);
+        h.setBlock(HOME.west(), Blocks.AIR);
+        h.assertTrue(!feed.canContinueToUse(), "Wolf kept eating from a broken bowl");
+        h.assertTrue(!feed.canUse(), "Wolf found a removed bowl");
+        var replacement = filledBowl(h, HOME.east());
+        h.assertTrue(feed.canUse(), "Replacement bowl missing");
+        feed.tick();
+        h.assertTrue(replacement.getFoodAmount() == 1, "Wolf ignored replacement bowl");
+        replacement.setFoodAmount(0);
+    }
+
+    private static void northBowl(GameTestHelper h, SophisticatedWolf wolf, Player owner) {
+        var bowl = filledBowl(h, HOME);
+        wolf.setPos(owner.position().add(0, 0, 16));
+        wolf.setHealth(wolf.getMaxHealth() - 2);
+        h.assertTrue(goal(wolf.goalSelector, FeedFromBowlGoal.class).canUse(), "Missed bowl in northern chunk");
+        bowl.setFoodAmount(0);
+    }
+
+    private static void bowlDimension(GameTestHelper h, SophisticatedWolf wolf, Player owner) {
+        var bowl = filledBowl(h, HOME);
+        wolf.setHealth(wolf.getMaxHealth() - 2);
+        h.assertTrue(goal(wolf.goalSelector, FeedFromBowlGoal.class).canUse(), "Local bowl missing");
+        var nether = h.getLevel().getServer().getLevel(Level.NETHER);
+        h.assertTrue(nether != null, "Missing Nether");
+        var other = new SophisticatedWolf(SWEntities.getSophisticatedWolfType(), nether);
+        other.setPos(wolf.position());
+        other.updateCommands(false, true);
+        var probe = new FeedFromBowlGoal(other) {
+            boolean findsBowl() {
+                return findFeedObject();
+            }
+        };
+        h.assertTrue(!probe.findsBowl(), "Nether wolf found an Overworld bowl");
+        bowl.setFoodAmount(0);
     }
 
     private static void feedingPriority(GameTestHelper h) {
