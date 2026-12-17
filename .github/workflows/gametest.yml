@@ -23,7 +23,7 @@ jobs:
         run: bash gradlew --no-daemon build runGameTestServer
       - name: Verify mod tests ran
         run: |
-          for group in crafting pet_carrier compatibility interactions villages wolf_ai wolf_health; do
+          for group in crafting pet_carrier compatibility interactions villages wolf_ai wolf_health advancements; do
             grep -F "Running test environment 'sophisticated_wolves:$group'" runs/gameTestServer/logs/latest.log
           done
       - uses: actions/upload-artifact@v4
