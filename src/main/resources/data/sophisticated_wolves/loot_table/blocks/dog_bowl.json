@@ -3,37 +3,29 @@
   "pools": [
     {
       "rolls": 1,
-      "bonus_rolls": 0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
-          "type": "minecraft:alternatives",
-          "children": [
+          "type": "minecraft:item",
+          "name": "sophisticated_wolves:dog_bowl",
+          "modifier": [
             {
-              "type": "minecraft:item",
-              "name": "sophisticated_wolves:dog_bowl",
-              "functions": [
+              "type": "minecraft:copy_custom_data",
+              "source": "block_entity",
+              "ops": [
                 {
-                  "function": "minecraft:copy_custom_data",
-                  "source": "block_entity",
-                  "ops": [
-                    {
-                      "op": "replace",
-                      "source": "FoodAmount",
-                      "target": "FoodAmount"
-                    }
-                  ]
-                },
-                {
-                  "function": "minecraft:copy_state",
-                  "block": "sophisticated_wolves:dog_bowl",
-                  "properties": ["food_level"]
+                  "op": "replace",
+                  "source": "FoodAmount",
+                  "target": "FoodAmount"
                 }
               ]
+            },
+            {
+              "type": "minecraft:copy_state",
+              "block": "sophisticated_wolves:dog_bowl",
+              "properties": ["food_level"]
             }
           ]
         }
