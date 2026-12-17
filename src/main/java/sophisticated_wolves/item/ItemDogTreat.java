@@ -3,6 +3,7 @@ package sophisticated_wolves.item;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -34,7 +35,7 @@ public class ItemDogTreat extends Item {
         if (!player.level().isClientSide() &&
                 e instanceof Wolf wolf &&
                 !(e instanceof AEntitySophisticatedWolf)) {
-            if (wolf.isTame()) {
+            if (wolf.isTame() && wolf.isOwnedBy(player)) {
                 if (SWConfiguration.DEBUG_MODE.get()) {
                     LOGGER.info("Dog Treat was used on vanilla wolf");
                 }
@@ -49,7 +50,12 @@ public class ItemDogTreat extends Item {
                     sWolf.setCustomName(wolf.getCustomName());
                     sWolf.setCollarColor(wolf.getCollarColor());
                     sWolf.setTame(true, true);
-                    sWolf.setOwner(wolf.getOwner());
+                    sWolf.setOwner(player);
+                    sWolf.setAge(wolf.getAge());
+                    sWolf.setAgeLocked(wolf.isAgeLocked());
+                    sWolf.setOrderedToSit(wolf.isOrderedToSit());
+                    sWolf.setInSittingPose(wolf.isInSittingPose());
+                    sWolf.setItemSlot(EquipmentSlot.BODY, wolf.getItemBySlot(EquipmentSlot.BODY).copy());
                     sWolf.setHealth(wolf.getHealth());
                     sWolf.setVariant(wolf.getVariant());
 

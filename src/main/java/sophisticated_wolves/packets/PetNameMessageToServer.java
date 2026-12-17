@@ -5,11 +5,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import sophisticated_wolves.api.ModInfo;
 import sophisticated_wolves.core.SWAdvancements;
+import sophisticated_wolves.item.ItemDogTag;
 
 import javax.annotation.Nonnull;
 
@@ -43,17 +44,15 @@ public record PetNameMessageToServer(
     }
 
     public static void handle(PetNameMessageToServer msg, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = (ServerPlayer) context.player();
-            var level = player.level();
+        context.enqueueWork(() -> msg.applyTo(context.player()));
+    }
 
-            var entity = level.getEntity(msg.animalId());
-            if (entity instanceof TamableAnimal animal) {
-                animal.setCustomName(Component.literal(msg.text()));
-
-                SWAdvancements.giveAdvancement(player, level, SWAdvancements.NAME_TO_REMEMBER);
-            }
-        });
+    public void applyTo(Player player) {
+        var level = player.level();
+        if (level.getEntity(animalId) instanceof TamableAnimal animal && ItemDogTag.canRename(animal, player)) {
+            animal.setCustomName(Component.literal(text));
+            SWAdvancements.giveAdvancement(player, level, SWAdvancements.NAME_TO_REMEMBER);
+        }
     }
 
 }

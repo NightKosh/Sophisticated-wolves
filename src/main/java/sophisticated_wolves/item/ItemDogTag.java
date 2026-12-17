@@ -43,15 +43,18 @@ public class ItemDogTag extends Item {
     }
 
     public static void useItemOnOtherPets(Entity entity, Player player, ItemStack stack) {
-        if (SWConfiguration.NAME_TAG_FOR_ANY_PETS.get() && !(entity instanceof SophisticatedWolf)) {
-            if (entity instanceof TamableAnimal animal) {
-                setName(animal, stack, player);
-            }
+        if (entity instanceof TamableAnimal animal && !(animal instanceof SophisticatedWolf)) {
+            setName(animal, stack, player);
         }
     }
 
+    public static boolean canRename(TamableAnimal pet, Player player) {
+        return (pet instanceof SophisticatedWolf || SWConfiguration.NAME_TAG_FOR_ANY_PETS.get())
+                && pet.isTame() && pet.isOwnedBy(player);
+    }
+
     private static InteractionResult setName(TamableAnimal pet, ItemStack stack, Player player) {
-        if (pet.isTame() && pet.getOwner() != null && pet.getOwner().getUUID().equals(player.getUUID())) {
+        if (canRename(pet, player)) {
             if (SWConfiguration.DEBUG_MODE.get()) {
                 LOGGER.info("Dog Tag was used on pet ");
             }
