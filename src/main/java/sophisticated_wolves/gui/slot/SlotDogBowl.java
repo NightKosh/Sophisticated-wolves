@@ -15,17 +15,17 @@ import sophisticated_wolves.block_entity.BlockEntityDogBowl;
  */
 public class SlotDogBowl extends Slot {
 
-    private BlockEntityDogBowl bodBowl;
+    private final BlockEntityDogBowl bowl;
 
-    public SlotDogBowl(BlockEntityDogBowl bowl, int slotNum, int xPos, int yPos, Slot.Section section) {
-        super(new SimpleContainer(1), slotNum, xPos, yPos, section);
-        this.bodBowl = bowl;
+    public SlotDogBowl(BlockEntityDogBowl bowl, int slotNum, int xPos, int yPos) {
+        super(new SimpleContainer(1), slotNum, xPos, yPos, Slot.Section.CONTAINER);
+        this.bowl = bowl;
     }
 
     @Override
     public void set(ItemStack stack) {
         if (mayPlace(stack)) {
-            bodBowl.addFood(getFoodAmount(stack));
+            bowl.addFood(FoodUtils.getHealPoints(stack) * stack.getCount());
         }
     }
 
@@ -41,17 +41,18 @@ public class SlotDogBowl extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return bodBowl.getFoodAmount() < BlockDogBowl.EnumDogBowl.FULL.getAmountOfFood() &&
-                (FoodUtils.isFoodItem(stack) || FoodUtils.isBone(stack));
+        return getMaxStackSize(stack) > 0;
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 1;
-    }
-
-    private int getFoodAmount(ItemStack stack) {
-        return FoodUtils.getHealPoints(stack);
+    public int getMaxStackSize(ItemStack stack) {
+        int points = FoodUtils.getHealPoints(stack);
+        int remaining = BlockDogBowl.EnumDogBowl.FULL.getAmountOfFood() - bowl.getFoodAmount();
+        if (points <= 0 || remaining <= 0) {
+            return 0;
+        }
+        // The last item may fill a partial serving.
+        return Math.min(super.getMaxStackSize(stack), Math.ceilDiv(remaining, points));
     }
 
 }

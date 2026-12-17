@@ -24,8 +24,7 @@ public class DogBowlContainerMenu extends AbstractContainerMenu {
 
     public static final int COLUMNS = 9;
     public static final int INVENTORY_ROWS = 3;
-    private static final int VANILLA_SLOT_COUNT = COLUMNS * (INVENTORY_ROWS + 1);
-    private static final int FOOD_SLOT_INDEX = VANILLA_SLOT_COUNT;
+    private static final int FOOD_SLOT_INDEX = 0;
     public static final int SLOT_WIDTH = 18;
 
     private final Level level;
@@ -47,7 +46,7 @@ public class DogBowlContainerMenu extends AbstractContainerMenu {
         this.level = inv.player.level();
         this.data = data;
 
-        this.addSlot(new SlotDogBowl(this.dogBowl, 0, 8, 35, Slot.Section.CONTAINER));
+        this.addSlot(new SlotDogBowl(this.dogBowl, FOOD_SLOT_INDEX, 8, 35));
 
         for (int row = 0; row < INVENTORY_ROWS; ++row) {
             for (int column = 0; column < COLUMNS; ++column) {
@@ -65,33 +64,24 @@ public class DogBowlContainerMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        var slot = slots.get(index);
-        if (slot != null && slot.hasItem()) {
-            var stack = slot.getItem();
-            var stackCopy = stack.copy();
-
-            if (index < VANILLA_SLOT_COUNT) {
-                if (!moveItemStackTo(stack, FOOD_SLOT_INDEX, FOOD_SLOT_INDEX + 1, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (index < FOOD_SLOT_INDEX + 1) {
-                if (!moveItemStackTo(stack, 0, VANILLA_SLOT_COUNT, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else {
-                return ItemStack.EMPTY;
-            }
-
-            if (stack.getCount() == 0) {
-                slot.set(ItemStack.EMPTY);
-            } else {
-                slot.setChanged();
-            }
-
-            slot.onTake(player, stack);
-            return stackCopy;
+        if (index <= FOOD_SLOT_INDEX || index >= slots.size()) {
+            return ItemStack.EMPTY;
         }
-        return ItemStack.EMPTY;
+
+        var slot = slots.get(index);
+        var stack = slot.getItem();
+        var original = stack.copy();
+        if (stack.isEmpty() || !moveItemStackTo(stack, FOOD_SLOT_INDEX, FOOD_SLOT_INDEX + 1, false)) {
+            return ItemStack.EMPTY;
+        }
+
+        if (stack.isEmpty()) {
+            slot.set(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        slot.onTake(player, stack);
+        return original;
     }
 
     public BlockEntityDogBowl getDogBowl() {
