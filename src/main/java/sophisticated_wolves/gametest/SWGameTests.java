@@ -38,6 +38,7 @@ public class SWGameTests {
                 CompatibilityTests.register();
                 ZoologistTests.register();
                 ItemInteractionTests.register();
+                VillageHouseTests.register();
                 GROUPS.values().forEach(tests -> tests.forEach(registry::register));
             });
         }
