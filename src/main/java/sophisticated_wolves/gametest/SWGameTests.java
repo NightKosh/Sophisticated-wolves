@@ -27,7 +27,8 @@ import java.util.function.Consumer;
 public class SWGameTests {
 
     private static final Map<String, Map<Identifier, Consumer<GameTestHelper>>> GROUPS = new LinkedHashMap<>();
-    private static final Map<Identifier, Identifier> STRUCTURES = new LinkedHashMap<>();
+    private record Settings(Identifier structure, int maxTicks) {}
+    private static final Map<Identifier, Settings> SETTINGS = new LinkedHashMap<>();
 
     @SubscribeEvent
     public static void registerFunctions(RegisterEvent event) {
@@ -39,6 +40,7 @@ public class SWGameTests {
                 ZoologistTests.register();
                 ItemInteractionTests.register();
                 VillageHouseTests.register();
+                WolfAiTests.register();
                 GROUPS.values().forEach(tests -> tests.forEach(registry::register));
             });
         }
@@ -49,9 +51,13 @@ public class SWGameTests {
     }
 
     static void add(String group, String name, Identifier structure, Consumer<GameTestHelper> test) {
+        add(group, name, structure, 20, test);
+    }
+
+    static void add(String group, String name, Identifier structure, int maxTicks, Consumer<GameTestHelper> test) {
         var id = Identifier.fromNamespaceAndPath(ModInfo.ID, name);
         var tests = GROUPS.computeIfAbsent(group, key -> new LinkedHashMap<>());
-        if (STRUCTURES.putIfAbsent(id, structure) != null) {
+        if (SETTINGS.putIfAbsent(id, new Settings(structure, maxTicks)) != null) {
             throw new IllegalStateException("Duplicate game test " + id);
         }
         tests.put(id, test);
@@ -63,7 +69,8 @@ public class SWGameTests {
             var environment = event.registerEnvironment(Identifier.fromNamespaceAndPath(ModInfo.ID, group));
 
             for (var id : tests.keySet()) {
-                var data = new TestData<>(environment, STRUCTURES.get(id), 20, 0, true);
+                var settings = SETTINGS.get(id);
+                var data = new TestData<>(environment, settings.structure(), settings.maxTicks(), 0, true);
                 event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
             }
         });
