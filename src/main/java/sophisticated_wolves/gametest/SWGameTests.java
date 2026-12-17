@@ -43,6 +43,7 @@ public class SWGameTests {
                 WolfAiTests.register();
                 WolfHealthTests.register();
                 AdvancementTests.register();
+                LocalizationTests.register();
                 GROUPS.values().forEach(tests -> tests.forEach(registry::register));
             });
         }
