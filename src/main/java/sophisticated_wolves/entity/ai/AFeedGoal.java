@@ -8,6 +8,8 @@ import sophisticated_wolves.core.SWAdvancements;
 import sophisticated_wolves.core.SWConfiguration;
 import sophisticated_wolves.entity.SophisticatedWolf;
 
+import java.util.EnumSet;
+
 /**
  * Sophisticated Wolves
  *
@@ -24,6 +26,7 @@ public abstract class AFeedGoal<T extends Object> extends Goal {
     private int timeToStopGoal = 0;
 
     public AFeedGoal(SophisticatedWolf wolf) {
+        setFlags(EnumSet.of(Flag.MOVE));
         this.pet = wolf;
         this.level = wolf.level();
         this.owner = wolf.getOwner();

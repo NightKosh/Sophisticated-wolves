@@ -40,7 +40,7 @@ public class FeedGoal extends AFeedGoal<ItemEntity> {
 
     @Override
     protected boolean ifFeedObjectAlive() {
-        return this.feedObject.isAlive();
+        return this.feedObject.isAlive() && FoodUtils.isWolfFood(pet, this.feedObject.getItem());
     }
 
     @Override

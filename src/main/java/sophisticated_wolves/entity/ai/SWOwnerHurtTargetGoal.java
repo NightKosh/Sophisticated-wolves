@@ -1,6 +1,5 @@
 package sophisticated_wolves.entity.ai;
 
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 public class SWOwnerHurtTargetGoal extends OwnerHurtTargetGoal {
 
     private final TamableAnimal animal;
-    private LivingEntity owner;
+    private static final int ASSIST_WINDOW_TICKS = 40;
 
     public SWOwnerHurtTargetGoal(TamableAnimal animal) {
         super(animal);
@@ -25,18 +24,13 @@ public class SWOwnerHurtTargetGoal extends OwnerHurtTargetGoal {
      */
     @Override
     public boolean canUse() {
-        if (super.canUse()) {//true -> this.animal.getOwner() != null
-            //only attacks if target was hit recently
-            //only attacks if target was attacked by owner
-            if (this.owner == null) {
-                this.owner = this.animal.getOwner();
-            }
-            var target = this.owner.getLastHurtMob();
-            return target == null ||
-                    (target.getLastHurtByMobTimestamp() > 40 &&
-                            (target.getLastHurtByMob() == null || target.getLastHurtByMob().equals(this.owner)));
+        if (!super.canUse()) {
+            return false;
         }
-        return false;
+        var owner = animal.getOwner();
+        var target = owner.getLastHurtMob();
+        return target != null && target.getLastHurtByMob() == owner
+                && owner.tickCount - owner.getLastHurtMobTimestamp() <= ASSIST_WINDOW_TICKS
+                && target.tickCount - target.getLastHurtByMobTimestamp() <= ASSIST_WINDOW_TICKS;
     }
-
 }

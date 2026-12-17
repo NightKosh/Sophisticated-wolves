@@ -41,14 +41,14 @@ public class LevelUtils {
     }
 
     public static void teleportTo(Mob mob, LivingEntity entity) {
-        teleportTo(mob, entity.blockPosition().getX(), entity.blockPosition().getZ(), entity.blockPosition().getY());
+        teleportTo(mob, entity.blockPosition().getX(), entity.blockPosition().getY(), entity.blockPosition().getZ());
     }
 
-    public static void teleportTo(Mob mob, int xPos, int zPos, int yPos) {
+    public static void teleportTo(Mob mob, int xPos, int yPos, int zPos) {
         for (int dX = -2; dX <= 2; dX++) {
             for (int dZ = -2; dZ <= 2; dZ++) {
                 if (LevelUtils.isPositionSafe(mob.level(), xPos + dX, yPos, zPos + dZ)) {
-                    mob.teleportTo(xPos + dX + 0.5F, yPos, zPos + dZ + 0.5F);
+                    mob.teleportTo(xPos + dX + 0.5, yPos, zPos + dZ + 0.5);
                     mob.getNavigation().stop();
                     return;
                 }
