@@ -221,5 +221,5 @@ public class ItemInteractionTests {
         helper.assertTrue(owner.getMainHandItem().is(SWItems.getWhistle()), "Whistle consumed");
         helper.succeed();
     }
-    
+
 }
