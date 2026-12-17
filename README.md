@@ -47,6 +47,10 @@ This is an updated and reworked version of [metroidfood](http://www.minecraftfor
     ```
         gradlew build
     ```
+4. Run tests
+    ```
+        gradlew runGameTestServer
+    ```
 
 For more information, look at "minecraft NeoForge" README.txt file (it's not included to this repository) or [this link](https://docs.neoforged.net/)
 
