@@ -69,26 +69,26 @@ public record WolfFoodConfigMessageToServer(
     }
 
     public static void handle(WolfFoodConfigMessageToServer msg, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = (ServerPlayer) context.player();
-            var level = player.level();
-
-            var entity = level.getEntity(msg.wolfId());
-            if (entity instanceof SophisticatedWolf wolf) {
-                wolf.updateFood(
-                        msg.rottenMeatAndBones(),
-                        msg.rawMeat(),
-                        msg.rawFish(),
-                        msg.specialFish(),
-                        msg.cookedMeat(),
-                        msg.cookedFish()
-                );
-                SWAdvancements.giveAdvancement(player, level, SWAdvancements.NEW_TRICKS);
-                if (msg.rawMeat() || msg.rawFish() || msg.specialFish() || msg.cookedMeat() || msg.cookedFish()) {
-                    SWAdvancements.giveAdvancement(player, level, SWAdvancements.SELF_SERVICE);
-                }
-            }
-        });
+        context.enqueueWork(() -> msg.applyTo((ServerPlayer) context.player()));
     }
 
+    public void applyTo(ServerPlayer player) {
+        var level = player.level();
+
+        var entity = level.getEntity(wolfId());
+        if (entity instanceof SophisticatedWolf wolf && wolf.isTame() && wolf.isOwnedBy(player)) {
+            wolf.updateFood(
+                    rottenMeatAndBones(),
+                    rawMeat(),
+                    rawFish(),
+                    specialFish(),
+                    cookedMeat(),
+                    cookedFish()
+            );
+            SWAdvancements.giveAdvancement(player, level, SWAdvancements.NEW_TRICKS);
+            if (rawMeat() || rawFish() || specialFish() || cookedMeat() || cookedFish()) {
+                SWAdvancements.giveAdvancement(player, level, SWAdvancements.SELF_SERVICE);
+            }
+        }
+    }
 }

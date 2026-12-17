@@ -46,19 +46,19 @@ public record WolfCommandsConfigMessageToServer(int wolfId, boolean followOwner,
     }
 
     public static void handle(WolfCommandsConfigMessageToServer msg, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            var player = (ServerPlayer) context.player();
-            var level = player.level();
-
-            var entity = level.getEntity(msg.wolfId());
-            if (entity instanceof SophisticatedWolf wolf) {
-                wolf.updateCommands(msg.followOwner(), msg.guardZone());
-                SWAdvancements.giveAdvancement(player, level, SWAdvancements.NEW_TRICKS);
-                if (msg.guardZone()) {
-                    SWAdvancements.giveAdvancement(player, level, SWAdvancements.TERRITORIAL);
-                }
-            }
-        });
+        context.enqueueWork(() -> msg.applyTo((ServerPlayer) context.player()));
     }
 
+    public void applyTo(ServerPlayer player) {
+        var level = player.level();
+
+        var entity = level.getEntity(wolfId());
+        if (entity instanceof SophisticatedWolf wolf && wolf.isTame() && wolf.isOwnedBy(player)) {
+            wolf.updateCommands(followOwner(), guardZone());
+            SWAdvancements.giveAdvancement(player, level, SWAdvancements.NEW_TRICKS);
+            if (guardZone()) {
+                SWAdvancements.giveAdvancement(player, level, SWAdvancements.TERRITORIAL);
+            }
+        }
+    }
 }

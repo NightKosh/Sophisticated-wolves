@@ -69,23 +69,23 @@ public record WolfTargetsConfigMessageToServer(
     }
 
     public static void handle(WolfTargetsConfigMessageToServer msg, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = (ServerPlayer) context.player();
-            var level = player.level();
-
-            var entity = level.getEntity(msg.wolfId());
-            if (entity instanceof SophisticatedWolf wolf) {
-                wolf.updateTargets(
-                        msg.attackSkeletons(), msg.attackZombies(), msg.attackSpiders(),
-                        msg.attackSlimes(), msg.attackNether(), msg.attackRaider()
-                );
-                SWAdvancements.giveAdvancement(player, level, SWAdvancements.NEW_TRICKS);
-                if (msg.attackZombies() || msg.attackSpiders() || msg.attackSlimes() ||
-                        msg.attackNether() || msg.attackRaider()) {
-                    SWAdvancements.giveAdvancement(player, level, SWAdvancements.THE_TERMINAL_LIST);
-                }
-            }
-        });
+        context.enqueueWork(() -> msg.applyTo((ServerPlayer) context.player()));
     }
 
+    public void applyTo(ServerPlayer player) {
+        var level = player.level();
+
+        var entity = level.getEntity(wolfId());
+        if (entity instanceof SophisticatedWolf wolf && wolf.isTame() && wolf.isOwnedBy(player)) {
+            wolf.updateTargets(
+                    attackSkeletons(), attackZombies(), attackSpiders(),
+                    attackSlimes(), attackNether(), attackRaider()
+            );
+            SWAdvancements.giveAdvancement(player, level, SWAdvancements.NEW_TRICKS);
+            if (attackZombies() || attackSpiders() || attackSlimes() ||
+                    attackNether() || attackRaider()) {
+                SWAdvancements.giveAdvancement(player, level, SWAdvancements.THE_TERMINAL_LIST);
+            }
+        }
+    }
 }
