@@ -107,8 +107,10 @@ public class SophisticatedWolfPetCarrier extends PetCarrier<SophisticatedWolf> {
     @Override
     public void doAtSpawn(SophisticatedWolf wolf, Player player) {
         wolf.setOwner(player);
-        wolf.setTame(true, true);
-        wolf.updateCommands(true, false);
+        if (!wolf.isTame()) {
+            wolf.setTame(true, true);
+            wolf.updateCommands(true, false);
+        }
     }
 
 }

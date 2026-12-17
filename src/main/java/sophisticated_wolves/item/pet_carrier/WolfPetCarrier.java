@@ -128,7 +128,9 @@ public class WolfPetCarrier extends PetCarrier<Wolf> {
     @Override
     public void doAtSpawn(Wolf wolf, Player player) {
         wolf.setOwner(player);
-        wolf.setTame(true, true);
+        if (!wolf.isTame()) {
+            wolf.setTame(true, true);
+        }
     }
 
     @Override

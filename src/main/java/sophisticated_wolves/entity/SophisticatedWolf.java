@@ -378,17 +378,19 @@ public class SophisticatedWolf extends AEntitySophisticatedWolf {
 
     @Override
     public void setTame(boolean tamed, boolean applyTamingSideEffects) {
-        super.setTame(tamed, true);
-        //Used only to override default max health at spawn in case it was changed in configs
-        if (tamed) {
-            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(SWConfiguration.WOLVES_HEALTH_TAMED.get());
-            this.setHealth(SWConfiguration.WOLVES_HEALTH_TAMED.get());
-        } else {
-            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(SWConfiguration.WOLVES_HEALTH_WILD.get());
-            this.setHealth(SWConfiguration.WOLVES_HEALTH_WILD.get());
-        }
+        super.setTame(tamed, applyTamingSideEffects);
+        if (applyTamingSideEffects) {
+            //Used only to override default max health at spawn in case it was changed in configs
+            if (tamed) {
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(SWConfiguration.WOLVES_HEALTH_TAMED.get());
+                this.setHealth(SWConfiguration.WOLVES_HEALTH_TAMED.get());
+            } else {
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(SWConfiguration.WOLVES_HEALTH_WILD.get());
+                this.setHealth(SWConfiguration.WOLVES_HEALTH_WILD.get());
+            }
 
-        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(SWConfiguration.WOLVES_DAMAGE_TAMED.get());
+            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(SWConfiguration.WOLVES_DAMAGE_TAMED.get());
+        }
     }
 
     @Override
