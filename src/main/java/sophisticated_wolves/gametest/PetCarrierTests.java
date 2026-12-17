@@ -2,6 +2,11 @@ package sophisticated_wolves.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -12,12 +17,9 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.chicken.ChickenVariants;
-import net.minecraft.world.entity.animal.feline.CatVariants;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
-import net.minecraft.world.entity.animal.wolf.WolfVariants;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,7 +36,10 @@ import sophisticated_wolves.entity.SophisticatedWolf;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import static sophisticated_wolves.SophisticatedWolvesMod.LOGGER;
 
 import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.core.component.DataComponents.*;
@@ -48,29 +53,65 @@ import static net.minecraft.core.component.DataComponents.*;
 public class PetCarrierTests {
 
     static void register() {
-        test("wolf", () -> EntityTypes.WOLF);
-        test("sophisticated_wolf", SWEntities::getSophisticatedWolfType);
-        test("cat", () -> EntityTypes.CAT);
-        test("chicken", () -> EntityTypes.CHICKEN);
-        test("rabbit", () -> EntityTypes.RABBIT);
-        test("ocelot", () -> EntityTypes.OCELOT);
-        test("fox", () -> EntityTypes.FOX);
-        test("armadillo", () -> EntityTypes.ARMADILLO);
-        SWGameTests.add("pet_carrier", "carrier_parrot", helper -> roundTrip(helper, EntityTypes.PARROT, 0));
+        registered("wolf", () -> EntityTypes.WOLF, WOLF_VARIANT, Registries.WOLF_VARIANT);
+        registered("sophisticated_wolf", SWEntities::getSophisticatedWolfType, WOLF_VARIANT, Registries.WOLF_VARIANT);
+        registered("cat", () -> EntityTypes.CAT, CAT_VARIANT, Registries.CAT_VARIANT);
+        registered("chicken", () -> EntityTypes.CHICKEN, CHICKEN_VARIANT, Registries.CHICKEN_VARIANT);
+        for (var variant : Rabbit.Variant.values()) {
+            test("rabbit_" + variant.getSerializedName(), () -> EntityTypes.RABBIT, RABBIT_VARIANT, variant);
+        }
+        for (var variant : Fox.Variant.values()) {
+            test("fox_" + variant.getSerializedName(), () -> EntityTypes.FOX, FOX_VARIANT, variant);
+        }
+        for (var variant : Parrot.Variant.values()) {
+            add("parrot_" + variant.getSerializedName(),
+                    helper -> roundTrip(helper, EntityTypes.PARROT, 0, PARROT_VARIANT, variant));
+        }
+        test("ocelot", () -> EntityTypes.OCELOT, null, null);
+        test("armadillo", () -> EntityTypes.ARMADILLO, null, null);
     }
 
-    private static void test(String name, Supplier<EntityType<? extends Animal>> type) {
-        SWGameTests.add("pet_carrier", "carrier_" + name, helper -> roundTrip(helper, type.get(), 0));
-        SWGameTests.add("pet_carrier", "carrier_baby_" + name, helper -> roundTrip(helper, type.get(), -1234));
+    private static void add(String name, Consumer<GameTestHelper> run) {
+        SWGameTests.add("pet_carrier", "carrier_" + name, helper -> {
+            run.accept(helper);
+            helper.succeed();
+        });
     }
 
-    private static void roundTrip(GameTestHelper helper, EntityType<? extends Animal> type, int age) {
+    // Data pack registries are available only after test functions have been registered.
+    private static <T> void registered(String name, Supplier<EntityType<? extends Animal>> type,
+                                       DataComponentType<Holder<T>> component, ResourceKey<Registry<T>> key) {
+        for (int age : List.of(0, -1234)) {
+            String testName = age == 0 ? name : "baby_" + name;
+            add(testName, helper -> {
+                var variants = helper.getLevel().registryAccess().lookupOrThrow(key).listElements().toList();
+                helper.assertTrue(!variants.isEmpty(), "Empty variant registry " + key);
+                for (var variant : variants) {
+                    LOGGER.info("Testing carrier {} with {}", testName, variant.key().identifier());
+                    roundTrip(helper, type.get(), age, component, variant);
+                }
+            });
+        }
+    }
+
+    private static <T> void test(String name, Supplier<EntityType<? extends Animal>> type,
+                                 DataComponentType<T> component, T variant) {
+        add(name, helper -> roundTrip(helper, type.get(), 0, component, variant));
+        add("baby_" + name, helper -> roundTrip(helper, type.get(), -1234, component, variant));
+    }
+
+    private static <T> void roundTrip(GameTestHelper helper, EntityType<? extends Animal> type, int age,
+                                      DataComponentType<T> component, T variant) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var pet = helper.spawn(type, BlockPos.ZERO);
         if (pet instanceof TamableAnimal tame) {
             tame.setOwner(player);
             tame.setTame(true, true);
             tame.setOrderedToSit(true);
+        }
+        if (component != null) {
+            pet.setComponent(component, variant);
+            check(helper, "initial variant", variant, pet.get(component));
         }
         customize(pet);
         pet.setCustomName(Component.literal("Pet_Name"));
@@ -130,13 +171,11 @@ public class PetCarrierTests {
         if (released instanceof SophisticatedWolf wolf) {
             check(helper, "wolf settings", expectedSettings, settings(wolf));
         }
-        helper.succeed();
+        released.discard();
     }
 
     private static void customize(Animal pet) {
-        var registry = pet.level().registryAccess();
         if (pet.get(WOLF_VARIANT) != null) {
-            pet.setComponent(WOLF_VARIANT, registry.getOrThrow(WolfVariants.SNOWY));
             pet.setComponent(WOLF_COLLAR, DyeColor.BLUE);
         }
         if (pet instanceof SophisticatedWolf wolf) {
@@ -145,15 +184,8 @@ public class PetCarrierTests {
             wolf.updateCommands(false, true);
         }
         if (pet.get(CAT_VARIANT) != null) {
-            pet.setComponent(CAT_VARIANT, registry.getOrThrow(CatVariants.JELLIE));
             pet.setComponent(CAT_COLLAR, DyeColor.BLUE);
         }
-        if (pet.get(CHICKEN_VARIANT) != null) {
-            pet.setComponent(CHICKEN_VARIANT, registry.getOrThrow(ChickenVariants.COLD));
-        }
-        if (pet instanceof Fox) pet.setComponent(FOX_VARIANT, Fox.Variant.SNOW);
-        if (pet instanceof Rabbit) pet.setComponent(RABBIT_VARIANT, Rabbit.Variant.GOLD);
-        if (pet instanceof Parrot) pet.setComponent(PARROT_VARIANT, Parrot.Variant.GRAY);
     }
 
     private static List<Boolean> settings(SophisticatedWolf wolf) {
