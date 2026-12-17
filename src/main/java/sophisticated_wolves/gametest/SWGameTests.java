@@ -34,6 +34,8 @@ public class SWGameTests {
             event.register(Registries.TEST_FUNCTION, registry -> {
                 CraftingRecipesTests.register();
                 PetCarrierTests.register();
+                CompatibilityTests.register();
+                ZoologistTests.register();
                 GROUPS.values().forEach(tests -> tests.forEach(registry::register));
             });
         }
