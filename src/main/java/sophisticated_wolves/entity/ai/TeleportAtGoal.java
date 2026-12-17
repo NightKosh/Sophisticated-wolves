@@ -1,12 +1,10 @@
 package sophisticated_wolves.entity.ai;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import sophisticated_wolves.entity.SophisticatedWolf;
+import sophisticated_wolves.util.LevelUtils;
 
 /**
  * Sophisticated Wolves
@@ -18,7 +16,6 @@ public class TeleportAtGoal extends Goal {
 
     protected final SophisticatedWolf wolf;
     protected final Level level;
-    protected final PathNavigation navigation;
 
     protected LivingEntity owner;
     protected boolean isActive = false;
@@ -27,7 +24,6 @@ public class TeleportAtGoal extends Goal {
         this.wolf = wolf;
         this.owner = wolf.getOwner();
         this.level = wolf.level();
-        this.navigation = wolf.getNavigation();
     }
 
     @Override
@@ -63,21 +59,7 @@ public class TeleportAtGoal extends Goal {
 
     @Override
     public void tick() {
-        int xPos = Mth.floor(this.owner.getX()) - 2;
-        int yPos = Mth.floor(this.owner.getBoundingBox().minY);
-        int zPos = Mth.floor(this.owner.getZ()) - 2;
-
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                var pos = new BlockPos(xPos + x, yPos, zPos + z);
-                var state = this.level.getBlockState(pos);
-                if (state.isAir()) {
-                    this.wolf.teleportTo(xPos + x + 0.5, yPos, zPos + z + 0.5);
-                    this.navigation.stop();
-                    return;
-                }
-            }
-        }
+        LevelUtils.teleportTo(wolf, owner);
     }
 
     public void setActive(boolean isActive) {

@@ -441,8 +441,8 @@ public class SophisticatedWolf extends AEntitySophisticatedWolf {
     @Override
     public boolean hurtServer(@Nonnull ServerLevel level, @Nonnull DamageSource damageSource, float amount) {
         if ((this.fleeGoal != null && this.fleeGoal.shouldFlee() && this.getRandom().nextInt(10) != 0) || // discard if flee
-                (damageSource.getEntity() instanceof Player player && !damageSource.getEntity().isShiftKeyDown() &&
-                        player.equals(this.getOwner()) || !level.isPvpAllowed()) || //protect from owner or other players if pvp disabled
+                (damageSource.getEntity() instanceof Player player &&
+                        (!level.isPvpAllowed() || (isOwnedBy(player) && !player.isShiftKeyDown()))) ||
                 (SWConfiguration.IMMUNE_TO_CACTI.get() && damageSource.is(DamageTypes.CACTUS)) ||
                 (SWConfiguration.IMMUNE_TO_SWEET_BERRY_BUSH.get() && damageSource.is(DamageTypes.SWEET_BERRY_BUSH))) { // protect from cacti
             return false;
