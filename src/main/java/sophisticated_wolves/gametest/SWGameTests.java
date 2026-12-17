@@ -33,6 +33,7 @@ public class SWGameTests {
         if (GameTestHooks.isGametestEnabled()) {
             event.register(Registries.TEST_FUNCTION, registry -> {
                 CraftingRecipesTests.register();
+                PetCarrierTests.register();
                 GROUPS.values().forEach(tests -> tests.forEach(registry::register));
             });
         }
